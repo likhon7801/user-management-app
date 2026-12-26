@@ -1,0 +1,113 @@
+﻿@model IEnumerable<UserManagementApp.Models.User>
+@{
+    ViewData["Title"] = "Users";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h4 fw-semibold mb-0">User management</h1>
+    <span class="badge text-bg-primary">@Model.Count() users</span>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white d-flex flex-wrap gap-2 py-3">
+        <span title="Block selected users">
+            <button type="button" class="btn btn-outline-primary toolbar-action" disabled>
+                <i class="bi bi-lock-fill"></i> Block
+            </button>
+        </span>
+        <span title="Unblock selected users">
+            <button type="button" class="btn btn-outline-primary toolbar-action" disabled>
+                <i class="bi bi-unlock"></i>
+            </button>
+        </span>
+        <span title="Delete selected users">
+            <button type="button" class="btn btn-outline-danger toolbar-action" disabled>
+                <i class="bi bi-trash"></i>
+            </button>
+        </span>
+        <span title="Delete unverified users">
+            <button type="button" class="btn btn-outline-danger">
+                <i class="bi bi-person-x"></i>
+            </button>
+        </span>
+        <input type="search" id="filter" class="form-control w-auto ms-auto" placeholder="Filter" title="Filter by name or e-mail" />
+    </div>
+
+    <div class="table-responsive">
+        <table class="table table-hover align-middle text-nowrap mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th class="ps-3">
+                        <input type="checkbox" class="form-check-input" id="selectAll" title="Select all" />
+                    </th>
+                    <th>Name</th>
+                    <th>E-mail</th>
+                    <th>Status</th>
+                    <th>Last seen (UTC) <i class="bi bi-arrow-down"></i></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    var muted = user.IsBlocked ? "text-decoration-line-through text-secondary" : "";
+                    var badge = user.IsBlocked ? "text-bg-danger"
+                        : user.IsEmailConfirmed ? "text-bg-success" : "text-bg-warning";
+
+                    <tr data-user="@($"{user.Name} {user.Email}".ToLowerInvariant())">
+                        <td class="ps-3">
+                            <input type="checkbox" class="form-check-input user-check" value="@user.Id" title="Select user" />
+                        </td>
+                        <td class="fw-semibold @muted">@user.Name</td>
+                        <td class="@muted">@user.Email</td>
+                        <td><span class="badge @badge">@user.Status</span></td>
+                        <td class="@muted">@(user.LastLoginTime?.ToString("dd MMM yyyy HH:mm") ?? "Never")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const selectAll = document.getElementById('selectAll');
+        const checks = [...document.querySelectorAll('.user-check')];
+
+        // Important: only rows left visible by the filter are counted.
+        const visible = () => checks.filter(c => !c.closest('tr').classList.contains('d-none'));
+
+        // Note: updates the header checkbox and the toolbar.
+        function refresh() {
+            const shown = visible();
+            const count = shown.filter(c => c.checked).length;
+            selectAll.checked = count > 0 && count === shown.length;
+            selectAll.indeterminate = count > 0 && count < shown.length;
+            document.querySelectorAll('.toolbar-action').forEach(b => b.disabled = count === 0);
+        }
+
+        selectAll.addEventListener('change', () => {
+            visible().forEach(c => c.checked = selectAll.checked);
+            refresh();
+        });
+        checks.forEach(c => c.addEventListener('change', refresh));
+
+        document.getElementById('filter').addEventListener('input', e => {
+            const text = e.target.value.toLowerCase();
+            checks.forEach(c => {
+                const row = c.closest('tr');
+                const match = row.dataset.user.includes(text);
+                row.classList.toggle('d-none', !match);
+                // Nota bene: hidden users must not stay selected.
+                if (!match) c.checked = false;
+            });
+            refresh();
+        });
+
+        refresh();
+    </script>
+}
