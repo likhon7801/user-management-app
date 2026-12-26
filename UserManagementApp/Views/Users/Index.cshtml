@@ -1,71 +1,91 @@
-﻿@model IEnumerable<UserManagementApp.Models.User>
+﻿@model List<UserManagementApp.Models.User>
 @{
     ViewData["Title"] = "Users";
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="h4 fw-semibold mb-0">User management</h1>
-    <span class="badge text-bg-primary">@Model.Count() users</span>
+<h1 class="h4 fw-semibold mb-3">User management</h1>
+
+<div class="row g-3 mb-3">
+    @foreach (var card in new[] {
+        ("Total", Model.Count, "primary"),
+        ("Active", Model.Count(u => !u.IsBlocked && u.IsEmailConfirmed), "success"),
+        ("Unverified", Model.Count(u => !u.IsBlocked && !u.IsEmailConfirmed), "warning"),
+        ("Blocked", Model.Count(u => u.IsBlocked), "danger") })
+    {
+        <div class="col-6 col-md-3">
+            <div class="card border-0 border-start border-4 border-@card.Item3 shadow-sm">
+                <div class="card-body py-2">
+                    <div class="text-secondary small">@card.Item1</div>
+                    <div class="fs-4 fw-semibold">@card.Item2</div>
+                </div>
+            </div>
+        </div>
+    }
 </div>
 
 @if (TempData["Success"] != null)
 {
-    <div class="alert alert-success">@TempData["Success"]</div>
+    <div class="alert alert-success" role="alert">@TempData["Success"]</div>
 }
 
+<form id="usersForm" method="post" asp-action="Block"></form>
+
 <div class="card border-0 shadow-sm">
-    <div class="card-header bg-white d-flex flex-wrap gap-2 py-3">
-        <span title="Block selected users">
-            <button type="button" class="btn btn-outline-primary toolbar-action" disabled>
-                <i class="bi bi-lock-fill"></i> Block
-            </button>
-        </span>
-        <span title="Unblock selected users">
-            <button type="button" class="btn btn-outline-primary toolbar-action" disabled>
-                <i class="bi bi-unlock"></i>
-            </button>
-        </span>
-        <span title="Delete selected users">
-            <button type="button" class="btn btn-outline-danger toolbar-action" disabled>
-                <i class="bi bi-trash"></i>
-            </button>
-        </span>
-        <span title="Delete unverified users">
-            <button type="button" class="btn btn-outline-danger">
-                <i class="bi bi-person-x"></i>
-            </button>
-        </span>
-        <input type="search" id="filter" class="form-control w-auto ms-auto" placeholder="Filter" title="Filter by name or e-mail" />
+    <div class="card-header bg-white d-flex flex-wrap align-items-center gap-2 py-3">
+        <div class="btn-group">
+            <span class="btn-group" data-bs-toggle="tooltip" title="Block selected">
+                <button type="submit" form="usersForm" asp-action="Block" class="btn btn-outline-primary needs-selection" disabled>
+                    <i class="bi bi-lock-fill"></i> Block
+                </button>
+            </span>
+            <span class="btn-group" data-bs-toggle="tooltip" title="Unblock selected">
+                <button type="submit" form="usersForm" asp-action="Unblock" class="btn btn-outline-primary needs-selection" aria-label="Unblock" disabled>
+                    <i class="bi bi-unlock"></i>
+                </button>
+            </span>
+        </div>
+        <div class="btn-group">
+            <span class="btn-group" data-bs-toggle="tooltip" title="Delete selected">
+                <button type="submit" form="usersForm" asp-action="Delete" class="btn btn-outline-danger needs-selection" aria-label="Delete" disabled>
+                    <i class="bi bi-trash"></i>
+                </button>
+            </span>
+            <span class="btn-group" data-bs-toggle="tooltip" title="Delete all unverified">
+                <button type="submit" form="usersForm" asp-action="DeleteUnverified" class="btn btn-outline-danger" aria-label="Delete all unverified">
+                    <i class="bi bi-person-x"></i>
+                </button>
+            </span>
+        </div>
+        <span id="selectedCount" class="text-secondary small">0 selected</span>
+        <input type="search" id="filter" class="form-control w-auto ms-auto" placeholder="Filter by name or e-mail" />
     </div>
 
     <div class="table-responsive">
         <table class="table table-hover align-middle text-nowrap mb-0">
             <thead class="table-light">
                 <tr>
-                    <th class="ps-3">
-                        <input type="checkbox" class="form-check-input" id="selectAll" title="Select all" />
-                    </th>
+                    <th class="ps-3"><input type="checkbox" class="form-check-input" id="selectAll" title="Select all" /></th>
                     <th>Name</th>
                     <th>E-mail</th>
                     <th>Status</th>
                     <th>Last seen (UTC) <i class="bi bi-arrow-down"></i></th>
+                    <th>Registered (UTC)</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach (var user in Model)
                 {
                     var muted = user.IsBlocked ? "text-decoration-line-through text-secondary" : "";
-                    var badge = user.IsBlocked ? "text-bg-danger"
-                        : user.IsEmailConfirmed ? "text-bg-success" : "text-bg-warning";
-
-                    <tr data-user="@($"{user.Name} {user.Email}".ToLowerInvariant())">
+                    var badge = user.IsBlocked ? "danger" : user.IsEmailConfirmed ? "success" : "warning";
+                    <tr data-search="@($"{user.Name} {user.Email}".ToLowerInvariant())">
                         <td class="ps-3">
-                            <input type="checkbox" class="form-check-input user-check" value="@user.Id" title="Select user" />
+                            <input type="checkbox" name="ids" value="@user.Id" form="usersForm" class="form-check-input user-check" title="Select user" />
                         </td>
                         <td class="fw-semibold @muted">@user.Name</td>
                         <td class="@muted">@user.Email</td>
-                        <td><span class="badge @badge">@user.Status</span></td>
+                        <td><span class="badge text-bg-@badge">@user.Status</span></td>
                         <td class="@muted">@(user.LastLoginTime?.ToString("dd MMM yyyy HH:mm") ?? "Never")</td>
+                        <td class="@muted">@user.RegisteredAt.ToString("dd MMM yyyy")</td>
                     </tr>
                 }
             </tbody>
@@ -78,16 +98,17 @@
         const selectAll = document.getElementById('selectAll');
         const checks = [...document.querySelectorAll('.user-check')];
 
-        // Important: only rows left visible by the filter are counted.
+        // Note: rows hidden by the filter are ignored.
         const visible = () => checks.filter(c => !c.closest('tr').classList.contains('d-none'));
 
-        // Note: updates the header checkbox and the toolbar.
+        // Important: keeps the checkbox, buttons and counter in step.
         function refresh() {
             const shown = visible();
             const count = shown.filter(c => c.checked).length;
             selectAll.checked = count > 0 && count === shown.length;
             selectAll.indeterminate = count > 0 && count < shown.length;
-            document.querySelectorAll('.toolbar-action').forEach(b => b.disabled = count === 0);
+            document.querySelectorAll('.needs-selection').forEach(b => b.disabled = count === 0);
+            document.getElementById('selectedCount').textContent = `${count} selected`;
         }
 
         selectAll.addEventListener('change', () => {
@@ -100,14 +121,16 @@
             const text = e.target.value.toLowerCase();
             checks.forEach(c => {
                 const row = c.closest('tr');
-                const match = row.dataset.user.includes(text);
+                const match = row.dataset.search.includes(text);
                 row.classList.toggle('d-none', !match);
-                // Nota bene: hidden users must not stay selected.
+                // Nota bene: a hidden user must not stay selected.
                 if (!match) c.checked = false;
             });
             refresh();
         });
 
+        document.querySelectorAll('[data-bs-toggle="tooltip"]')
+            .forEach(el => new bootstrap.Tooltip(el, { animation: false }));
         refresh();
     </script>
 }

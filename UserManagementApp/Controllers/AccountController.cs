@@ -16,7 +16,7 @@ namespace UserManagementApp.Controllers
         readonly private AppDbContext _context;
         readonly private IPasswordHasher<User> _passwordHasher;
 
-        public AccountController(AppDbContext context,IPasswordHasher<User> passwordHasher)
+        public AccountController(AppDbContext context, IPasswordHasher<User> passwordHasher)
         {
             _context = context;
             _passwordHasher = passwordHasher;
@@ -28,7 +28,7 @@ namespace UserManagementApp.Controllers
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
-    
+
         public async Task<IActionResult> Register(RegisterViewModel model)
         {
             if (!ModelState.IsValid)
@@ -98,5 +98,5 @@ namespace UserManagementApp.Controllers
             return RedirectToAction("Index", "Users");
         }
     }
-}
 
+}

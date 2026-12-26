@@ -1,4 +1,6 @@
-﻿namespace UserManagementApp.Models
+﻿using System.Reflection.Emit;
+
+namespace UserManagementApp.Models
 {
     public enum UserStatus { Unverified, Active, Blocked }
 
@@ -21,7 +23,7 @@
         public void Block() => IsBlocked = true;
         public void Unblock() => IsBlocked = false;
 
-
+       // public string ConfirmationToken { get; private set; } = IdGenerator.getUniqIdValue();
         public DateTime? LastLoginTime { get; private set; }
         public void RecordLogin(DateTime dateTime)=>LastLoginTime=dateTime;
         public DateTime RegisteredAt { get; private set; } = DateTime.UtcNow;
