@@ -59,4 +59,4 @@ You need the .NET 10 SDK and SQL Server.
 
 ## Live demo
 
-Not deployed yet.
+https://likhon-usermanagement.tryasp.net/
