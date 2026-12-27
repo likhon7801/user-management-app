@@ -10,6 +10,10 @@
                 <h2 class="fw-bold">Welcome back</h2>
                 <p class="text-muted mb-0">Sign in to your account</p>
             </div>
+            @if (TempData["Success"] != null)
+            {
+                <div class="alert alert-success" role="alert">@TempData["Success"]</div>
+            }
 
             <form asp-controller="Account" asp-action="Login" method="post">
                 <div asp-validation-summary="ModelOnly" class="text-danger"></div>

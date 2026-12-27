@@ -8,6 +8,7 @@ using System.Data;
 using System.Security.Claims;
 using UserManagementApp.Data;
 using UserManagementApp.Models;
+using UserManagementApp.Services;
 
 namespace UserManagementApp.Controllers
 {
@@ -15,11 +16,13 @@ namespace UserManagementApp.Controllers
     {
         readonly private AppDbContext _context;
         readonly private IPasswordHasher<User> _passwordHasher;
+        private readonly EmailSender _emailSender;
 
-        public AccountController(AppDbContext context, IPasswordHasher<User> passwordHasher)
+        public AccountController(AppDbContext context, IPasswordHasher<User> passwordHasher, EmailSender emailSender)
         {
             _context = context;
             _passwordHasher = passwordHasher;
+            _emailSender = emailSender;
         }
         [HttpGet]
         public IActionResult Register()
@@ -51,6 +54,10 @@ namespace UserManagementApp.Controllers
             }
 
             TempData["Success"] = "Registration successful. Opening the Sign in page...";
+            var link = Url.Action("ConfirmEmail", "Account",new { token = user.ConfirmationToken }, Request.Scheme)!;
+
+            // Note: sent in the background, so the user does not wait.
+            _ = Task.Run(() => _emailSender.SendAsync(user.Email, link));
             return RedirectToAction(nameof(Register));
         }
         [HttpGet]
@@ -96,6 +103,22 @@ namespace UserManagementApp.Controllers
             await HttpContext.SignInAsync(new ClaimsPrincipal(identity));
 
             return RedirectToAction("Index", "Users");
+        }
+        [HttpGet]
+        public async Task<IActionResult> ConfirmEmail(string token)
+        {
+            var user = string.IsNullOrEmpty(token) ? null
+                : await _context.Users.FirstOrDefaultAsync(x => x.ConfirmationToken == token);
+
+            if (user == null)
+                return NotFound();
+
+            // Nota bene: a blocked user stays blocked.
+            user.ConfirmEmail();
+            await _context.SaveChangesAsync();
+
+            TempData["Success"] = "Your e-mail is confirmed.";
+            return RedirectToAction(nameof(Login));
         }
     }
 

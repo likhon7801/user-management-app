@@ -28,36 +28,32 @@
     <div class="alert alert-success" role="alert">@TempData["Success"]</div>
 }
 
-<form id="usersForm" method="post" asp-action="Block"></form>
+<form id="usersForm" method="post" asp-controller="Users" asp-action="Block"></form>
 
 <div class="card border-0 shadow-sm">
     <div class="card-header bg-white d-flex flex-wrap align-items-center gap-2 py-3">
-        <div class="btn-group">
-            <span class="btn-group" data-bs-toggle="tooltip" title="Block selected">
-                <button type="submit" form="usersForm" asp-action="Block" class="btn btn-outline-primary needs-selection" disabled>
-                    <i class="bi bi-lock-fill"></i> Block
-                </button>
-            </span>
-            <span class="btn-group" data-bs-toggle="tooltip" title="Unblock selected">
-                <button type="submit" form="usersForm" asp-action="Unblock" class="btn btn-outline-primary needs-selection" aria-label="Unblock" disabled>
-                    <i class="bi bi-unlock"></i>
-                </button>
-            </span>
-        </div>
-        <div class="btn-group">
-            <span class="btn-group" data-bs-toggle="tooltip" title="Delete selected">
-                <button type="submit" form="usersForm" asp-action="Delete" class="btn btn-outline-danger needs-selection" aria-label="Delete" disabled>
-                    <i class="bi bi-trash"></i>
-                </button>
-            </span>
-            <span class="btn-group" data-bs-toggle="tooltip" title="Delete all unverified">
-                <button type="submit" form="usersForm" asp-action="DeleteUnverified" class="btn btn-outline-danger" aria-label="Delete all unverified">
-                    <i class="bi bi-person-x"></i>
-                </button>
-            </span>
-        </div>
+        <span data-bs-toggle="tooltip" title="Block selected">
+            <button type="submit" form="usersForm" asp-action="Block" id="blockBtn" class="btn btn-outline-primary" disabled>
+                <i class="bi bi-lock-fill"></i> Block
+            </button>
+        </span>
+        <span data-bs-toggle="tooltip" title="Unblock selected">
+            <button type="submit" form="usersForm" asp-action="UnBlock" id="unblockBtn" class="btn btn-outline-primary" aria-label="Unblock" disabled>
+                <i class="bi bi-unlock"></i>
+            </button>
+        </span>
+        <span data-bs-toggle="tooltip" title="Delete selected">
+            <button type="submit" form="usersForm" asp-action="Delete" id="deleteBtn" class="btn btn-outline-danger" aria-label="Delete" disabled>
+                <i class="bi bi-trash"></i>
+            </button>
+        </span>
+        <span data-bs-toggle="tooltip" title="Delete all unverified">
+            <button type="submit" form="usersForm" asp-action="DeleteUnverified" class="btn btn-outline-danger" aria-label="Delete all unverified">
+                <i class="bi bi-person-x"></i>
+            </button>
+        </span>
         <span id="selectedCount" class="text-secondary small">0 selected</span>
-        <input type="search" id="filter" class="form-control w-auto ms-auto" placeholder="Filter by name or e-mail" />
+        <input type="search" id="filter" class="form-control w-auto ms-auto" placeholder="Filter" title="Filter by name or e-mail" />
     </div>
 
     <div class="table-responsive">
@@ -77,9 +73,11 @@
                 {
                     var muted = user.IsBlocked ? "text-decoration-line-through text-secondary" : "";
                     var badge = user.IsBlocked ? "danger" : user.IsEmailConfirmed ? "success" : "warning";
-                    <tr data-search="@($"{user.Name} {user.Email}".ToLowerInvariant())">
+
+                    <tr data-search="@($"{user.Name} {user.Email} {user.Status}".ToLowerInvariant())">
                         <td class="ps-3">
-                            <input type="checkbox" name="ids" value="@user.Id" form="usersForm" class="form-check-input user-check" title="Select user" />
+                            <input type="checkbox" name="ids" value="@user.Id" form="usersForm" class="form-check-input user-check"
+                                   data-blocked="@(user.IsBlocked ? "true" : "false")" title="Select user" />
                         </td>
                         <td class="fw-semibold @muted">@user.Name</td>
                         <td class="@muted">@user.Email</td>
@@ -104,10 +102,14 @@
         // Important: keeps the checkbox, buttons and counter in step.
         function refresh() {
             const shown = visible();
-            const count = shown.filter(c => c.checked).length;
+            const selected = shown.filter(c => c.checked);
+            const count = selected.length;
+
             selectAll.checked = count > 0 && count === shown.length;
             selectAll.indeterminate = count > 0 && count < shown.length;
-            document.querySelectorAll('.needs-selection').forEach(b => b.disabled = count === 0);
+            document.getElementById('blockBtn').disabled = !selected.some(c => c.dataset.blocked === 'false');
+            document.getElementById('unblockBtn').disabled = !selected.some(c => c.dataset.blocked === 'true');
+            document.getElementById('deleteBtn').disabled = count === 0;
             document.getElementById('selectedCount').textContent = `${count} selected`;
         }
 

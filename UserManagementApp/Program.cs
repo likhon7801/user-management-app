@@ -14,6 +14,7 @@ builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 // Important: the cookie remembers who is logged in.
 builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
     .AddCookie(options => options.LoginPath = "/Account/Login");
+builder.Services.AddSingleton<UserManagementApp.Services.EmailSender>();
 
 var app = builder.Build();
 

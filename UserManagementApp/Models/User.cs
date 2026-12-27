@@ -23,10 +23,10 @@ namespace UserManagementApp.Models
         public void Block() => IsBlocked = true;
         public void Unblock() => IsBlocked = false;
 
-       // public string ConfirmationToken { get; private set; } = IdGenerator.getUniqIdValue();
         public DateTime? LastLoginTime { get; private set; }
         public void RecordLogin(DateTime dateTime)=>LastLoginTime=dateTime;
         public DateTime RegisteredAt { get; private set; } = DateTime.UtcNow;
+        public string ConfirmationToken { get; private set; } = IdGenerator.getUniqIdValue();
 
         public UserStatus Status =>
             IsBlocked ? UserStatus.Blocked
