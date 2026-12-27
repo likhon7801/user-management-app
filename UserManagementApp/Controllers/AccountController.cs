@@ -120,6 +120,14 @@ namespace UserManagementApp.Controllers
             TempData["Success"] = "Your e-mail is confirmed.";
             return RedirectToAction(nameof(Login));
         }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult>Logout()
+        {
+            await HttpContext.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+
+            return RedirectToAction(nameof(Login));
+        }
     }
 
 }

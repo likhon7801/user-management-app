@@ -3,44 +3,69 @@
     ViewData["Title"] = "Login";
 }
 
-<div class="container d-flex align-items-center justify-content-center" style="min-height: 75vh;">
-    <div class="card border-0 shadow rounded-4 w-100" style="max-width: 420px;">
-        <div class="card-body p-4 p-md-5">
-            <div class="text-center mb-4">
-                <h2 class="fw-bold">Welcome back</h2>
-                <p class="text-muted mb-0">Sign in to your account</p>
+<div class="row justify-content-center">
+    <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <i class="bi bi-shield-lock fs-1 text-primary"></i>
+                    <h1 class="h4 fw-semibold mt-2 mb-1">Welcome back</h1>
+                    <p class="text-secondary mb-0">Sign in to your account</p>
+                </div>
+
+                @if (TempData["Success"] != null)
+                {
+                    <div class="alert alert-success d-flex gap-2" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>@TempData["Success"]</span>
+                    </div>
+                }
+
+                <form asp-controller="Account" asp-action="Login" method="post">
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
+
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <input asp-for="Email" class="form-control" placeholder="E-mail" autocomplete="email" autofocus />
+                            <label asp-for="Email">E-mail</label>
+                        </div>
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="input-group">
+                            <div class="form-floating">
+                                <input asp-for="Password" class="form-control" placeholder="Password" autocomplete="current-password" />
+                                <label asp-for="Password"></label>
+                            </div>
+                            <button type="button" class="btn btn-outline-secondary" id="togglePassword" title="Show or hide password" aria-label="Show or hide password">
+                                <i class="bi bi-eye"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="Password" class="text-danger small"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Sign in</button>
+                </form>
+
+                <p class="text-center text-secondary mt-4 mb-0">
+                    New here?
+                    <a asp-controller="Account" asp-action="Register" class="text-decoration-none">Create an account</a>
+                </p>
             </div>
-            @if (TempData["Success"] != null)
-            {
-                <div class="alert alert-success" role="alert">@TempData["Success"]</div>
-            }
-
-            <form asp-controller="Account" asp-action="Login" method="post">
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
-                <div class="form-floating mb-3">
-                    <input asp-for="Email" class="form-control" placeholder="Email" autocomplete="email" />
-                    <label asp-for="Email"></label>
-                    <span asp-validation-for="Email" class="text-danger"></span>
-                </div>
-
-                <div class="form-floating mb-4">
-                    <input asp-for="Password" class="form-control" placeholder="Password" autocomplete="current-password" />
-                    <label asp-for="Password"></label>
-                    <span asp-validation-for="Password" class="text-danger"></span>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-lg w-100">Sign in</button>
-            </form>
-
-            <p class="text-center mt-4 mb-0">
-                New here?
-                <a asp-controller="Account" asp-action="Register">Create an account</a>
-            </p>
         </div>
     </div>
 </div>
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Note: shows or hides the password and changes the eye icon.
+        document.getElementById('togglePassword').addEventListener('click', e => {
+            const input = document.getElementById('Password');
+            const hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            e.currentTarget.querySelector('i').className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+    </script>
 }

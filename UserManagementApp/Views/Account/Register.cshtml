@@ -3,37 +3,44 @@
     ViewData["Title"] = "Register";
 }
 
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" />
-
-<div class="row justify-content-center mt-4">
+<div class="row justify-content-center">
     <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
         <div class="card border-0 shadow-sm">
             <div class="card-body p-4 p-md-5">
-                <p class="text-primary fw-bold mb-4">THE APP</p>
-                <p class="text-secondary mb-1">Start your journey</p>
-                <h1 class="h4 fw-semibold mb-4">Create your account</h1>
+                <div class="text-center mb-4">
+                    <i class="bi bi-person-plus fs-1 text-primary"></i>
+                    <h1 class="h4 fw-semibold mt-2 mb-1">Create your account</h1>
+                    <p class="text-secondary mb-0">It takes less than a minute</p>
+                </div>
 
                 @if (TempData["Success"] != null)
                 {
-                    <div class="alert alert-success" role="alert">@TempData["Success"]</div>
+                    <div class="alert alert-success d-flex gap-2" role="alert">
+                        <i class="bi bi-check-circle-fill"></i>
+                        <span>@TempData["Success"]</span>
+                    </div>
                     <script>
                         // Note: gives the user time to read the message.
-                        setTimeout(() => window.location.href = '@Url.Action("Login", "Account")', 1000);
+                        setTimeout(() => window.location.href = '@Url.Action("Login", "Account")', 2000);
                     </script>
                 }
 
                 <form asp-controller="Account" asp-action="Register" method="post">
-                    <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+                    <div asp-validation-summary="ModelOnly" class="text-danger small"></div>
 
-                    <div class="form-floating mb-3">
-                        <input asp-for="Name" class="form-control" placeholder="Name" autocomplete="name" autofocus />
-                        <label asp-for="Name"></label>
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <input asp-for="Name" class="form-control" placeholder="Name" autocomplete="name" autofocus />
+                            <label asp-for="Name"></label>
+                        </div>
                         <span asp-validation-for="Name" class="text-danger small"></span>
                     </div>
 
-                    <div class="form-floating mb-3">
-                        <input asp-for="Email" class="form-control" placeholder="E-mail" autocomplete="email" />
-                        <label asp-for="Email">E-mail</label>
+                    <div class="mb-3">
+                        <div class="form-floating">
+                            <input asp-for="Email" class="form-control" placeholder="E-mail" autocomplete="email" />
+                            <label asp-for="Email">E-mail</label>
+                        </div>
                         <span asp-validation-for="Email" class="text-danger small"></span>
                     </div>
 
@@ -43,19 +50,19 @@
                                 <input asp-for="Password" class="form-control" placeholder="Password" autocomplete="new-password" />
                                 <label asp-for="Password"></label>
                             </div>
-                            <button type="button" class="btn btn-outline-secondary" id="togglePassword" title="Show or hide password">
+                            <button type="button" class="btn btn-outline-secondary" id="togglePassword" title="Show or hide password" aria-label="Show or hide password">
                                 <i class="bi bi-eye"></i>
                             </button>
                         </div>
                         <span asp-validation-for="Password" class="text-danger small"></span>
                     </div>
 
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Sign up</button>
+                    <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Sign up</button>
                 </form>
 
                 <p class="text-center text-secondary mt-4 mb-0">
                     Already have an account?
-                    <a asp-controller="Account" asp-action="Login">Sign in</a>
+                    <a asp-controller="Account" asp-action="Login" class="text-decoration-none">Sign in</a>
                 </p>
             </div>
         </div>
@@ -65,10 +72,12 @@
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
     <script>
-        // Note: switches the password between hidden and visible.
-        document.getElementById('togglePassword').addEventListener('click', () => {
+        // Note: shows or hides the password and changes the eye icon.
+        document.getElementById('togglePassword').addEventListener('click', e => {
             const input = document.getElementById('Password');
-            input.type = input.type === 'password' ? 'text' : 'password';
+            const hidden = input.type === 'password';
+            input.type = hidden ? 'text' : 'password';
+            e.currentTarget.querySelector('i').className = hidden ? 'bi bi-eye-slash' : 'bi bi-eye';
         });
     </script>
 }
